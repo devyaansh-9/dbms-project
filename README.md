@@ -66,12 +66,17 @@ Open `http://localhost:8000` (interactive Swagger docs at `http://localhost:8000
 
 ### 4. (Optional) Train the NLU Model or Run Transaction Demos
 ```bash
-# Train the multi-task DistilBERT NLU checkpoint
+# Train the multi-task DistilBERT NLU checkpoint (writes to nlu/checkpoint/)
+# If skipped, the chatbot automatically falls back to rule-based matching.
 python -m nlu.train
 
 # Run the SQL ACID transaction & concurrency demonstrations
 python task6_transactions_demo.py
 ```
+
+### Default Demo Credentials
+- **Admin:** `admin1` / `admin1`
+- **Doctor:** `drsharma201` / `doctor_201`
 
 ---
 
@@ -79,4 +84,3 @@ python task6_transactions_demo.py
 - [system_architecture.md](system_architecture.md) — System workflow, ER diagram, triggers, and triage matrix
 - [er_diagram.md](er_diagram.md) — Entity-relationship schema
 - [TASK6_README.md](TASK6_README.md) — Transaction demo & concurrency details
-- [FRIEND_SETUP.md](FRIEND_SETUP.md) — Local collaborator setup guide
