@@ -1,0 +1,19 @@
+fastapi==0.111.0
+uvicorn==0.29.0
+mysql-connector-python==8.3.0
+python-multipart==0.0.9
+python-dotenv==1.0.1
+cryptography==46.0.5
+
+# Chatbot NLU model (nlu/) -- fine-tuned DistilBERT for symptom/cluster
+# classification + name/age/phone extraction. CPU-only install:
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0
+transformers==4.57.0
+
+# Uploaded-document extraction (doc_extract.py) -- local PDF/DOCX text +
+# OCR, no cloud vision API. EasyOCR downloads ~65MB of model weights the
+# first time an image/scanned document is processed.
+pymupdf==1.26.4
+python-docx==1.2.0
+easyocr==1.7.2

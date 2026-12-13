@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicore — Premium Hospital Resource Management</title>
+  <meta name="description" content="Medicore Hospital Resource and Bed Management System — real-time patient admission, bed tracking, doctor scheduling, and inventory monitoring." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=21" />
+</head>
+<body>
+
+<!-- ── SIDEBAR ─────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo" style="margin-bottom:2.5rem; padding:1.5rem 2rem; display:flex; align-items:center; gap:0.8rem; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="width:42px; height:42px; filter:drop-shadow(0 4px 12px rgba(8, 145, 178, 0.3))">
+      <path d="M20,100 L20,20 L60,60 L100,20 L100,100" stroke="#fff" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M45,80 L75,80 M60,65 L60,95" stroke="#22d3ee" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+    <h2 style="color:#ffffff; font-size:1.4rem; line-height:1.2; font-weight:800; letter-spacing:-0.5px; margin:0">Medi<span style="color:#22d3ee">Core</span><br><span style="font-size:0.75rem; font-weight:500; color:rgba(255,255,255,0.6); letter-spacing:0.5px; text-transform:uppercase">Hospital System</span></h2>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-page="dashboard" id="nav-dashboard">
+      <span class="nav-icon"></span><span>Dashboard</span>
+    </a>
+    <a class="nav-item" data-page="patients" id="nav-patients">
+      <span class="nav-icon"></span><span>Patients</span>
+    </a>
+    <a class="nav-item" data-page="admissions" id="nav-admissions">
+      <span class="nav-icon"></span><span>Admissions</span>
+    </a>
+    <a class="nav-item" data-page="doctors" id="nav-doctors">
+      <span class="nav-icon"></span><span>Doctors</span>
+    </a>
+    <a class="nav-item" data-page="beds" id="nav-beds">
+      <span class="nav-icon"></span><span>Beds</span>
+    </a>
+    <a class="nav-item" data-page="inventory" id="nav-inventory">
+      <span class="nav-icon"></span><span>Inventory</span>
+    </a>
+    <a class="nav-item" data-page="pharmacy" id="nav-pharmacy">
+      <span class="nav-icon"></span><span>💊 Pharmacy</span>
+    </a>
+
+    <div class="nav-section-label">Reports &amp; Analytics</div>
+    <a class="nav-item" data-page="report-doctor-patients" id="nav-report-doctor-patients">
+      <span class="nav-icon"></span><span>Doctor–Patient</span>
+    </a>
+    <a class="nav-item" data-page="report-daily" id="nav-report-daily">
+      <span class="nav-icon"></span><span>Daily Statistics</span>
+    </a>
+    <a class="nav-item" data-page="report-shortage" id="nav-report-shortage">
+      <span class="nav-icon"></span><span>Resource Shortage</span>
+    </a>
+    <a class="nav-item" data-page="chatbot-reports" id="nav-chatbot-reports">
+      <span class="nav-icon"></span><span>🧠 Neuro Screenings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="pulse-dot"></div>
+    <span>System Online</span>
+  </div>
+</aside>
+
+<!-- ── MAIN CONTENT ────────────────────────────────────── -->
+<div class="main-wrapper">
+  <main class="main-content">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="page-title">Dashboard</h1>
+      <div class="breadcrumb" id="breadcrumb">Overview / Live Stats</div>
+    </div>
+    <div class="topbar-right">
+      <div class="project-team">
+        Aryan Pancholi &middot; Devyaansh Das &middot; Satguru Saran
+      </div>
+      <span id="current-user" style="color:var(--accent-blue);font-size:0.82rem;font-weight:600"></span>
+      <button class="btn btn-sm btn-outline" onclick="logout()" id="logout-btn" style="display:none">Sign Out</button>
+      <div class="current-time" id="current-time"></div>
+      
+      <!-- Notification Center -->
+      <div class="notification-center">
+        <div class="notif-bell" onclick="toggleNotifs()">
+          <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="badg-count" id="notif-count" style="display:none">0</span>
+        </div>
+        <div class="notif-dropdown" id="notif-dropdown">
+          <div class="notif-header">System Alerts</div>
+          <div id="notif-list" class="notif-list">
+            <div class="notif-empty">No active alerts</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ── DASHBOARD PAGE ──────────────────────────────── -->
+  <section class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-left">
+          <div class="stat-label">Total Patients</div>
+          <svg class="stat-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+        <div class="stat-right">
+          <div class="stat-right-label">Total</div>
+          <div class="stat-value" id="stat-patients">—</div>
+        </div>
+      </div>
+      
+      <div class="stat-card" id="stat-card-doctors">
+        <div class="stat-left">
+          <div class="stat-label">Available Doctors</div>
+          <svg class="stat-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
+        </div>
+        <div class="stat-right">
+          <div class="stat-right-label">Available</div>
+          <div class="stat-value" id="stat-doctors">—</div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-left">
+          <div class="stat-label">Active Admissions</div>
+          <svg class="stat-icon" viewBox="0 0 24 24"><path d="M2 12h4l2-9 5 18 3-9h6"></path></svg>
+        </div>
+        <div class="stat-right">
+          <div class="stat-right-label">Admitted</div>
+          <div class="stat-value" id="stat-admissions">—</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-left">
+          <div class="stat-label">Available Beds</div>
+          <svg class="stat-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="21" x2="22" y2="21"></line><path d="M6 17v4"></path><path d="M18 17v4"></path></svg>
+        </div>
+        <div class="stat-right">
+          <div class="stat-right-label">Empty</div>
+          <div class="stat-value" id="stat-beds">—</div>
+        </div>
+      </div>
+
+      <div class="stat-card" id="stat-card-fatigued" style="border-left: 4px solid var(--accent-orange)">
+        <div class="stat-left">
+          <div class="stat-label" style="color:var(--accent-orange)">Fatigued Doctors</div>
+          <svg class="stat-icon" style="stroke:var(--accent-orange)" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
+        </div>
+        <div class="stat-right">
+          <div class="stat-right-label" style="color:var(--accent-orange)">Exhausted</div>
+          <div class="stat-value" style="color:var(--accent-orange)" id="stat-fatigued">—</div>
+        </div>
+      </div>
+
+      <div class="stat-card" style="border-left: 4px solid var(--accent-red)">
+        <div class="stat-left">
+          <div class="stat-label" style="color:var(--accent-red)">Critical Patients</div>
+          <svg class="stat-icon" style="stroke:var(--accent-red)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+        <div class="stat-right">
+          <div class="stat-right-label" style="color:var(--accent-red)">High Priority</div>
+          <div class="stat-value" style="color:var(--accent-red)" id="stat-critical">—</div>
+        </div>
+      </div>
+
+      <div class="stat-card" style="border-left: 4px solid var(--accent-orange)">
+        <div class="stat-left">
+          <div class="stat-label" style="color:var(--accent-orange)">Low-Stock Items</div>
+          <svg class="stat-icon" style="stroke:var(--accent-orange)" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        </div>
+        <div class="stat-right">
+          <div class="stat-right-label" style="color:var(--accent-orange)">Needs Check</div>
+          <div class="stat-value" style="color:var(--accent-orange)" id="stat-lowstock">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-header">
+        <h2 class="card-title">🔴 Active Admissions — Live Overview</h2>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('admissions')">View All →</button>
+      </div>
+      <div class="table-wrap" id="dashboard-admissions-table">
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PATIENTS PAGE ──────────────────────────────── -->
+  <section class="page" id="page-patients">
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openModal('modal-add-patient')">+ Add New Patient</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <input type="text" class="search-input" placeholder="Search patients…" oninput="filterTable('patients-table', this.value)" />
+      </div>
+      <div class="table-wrap" id="patients-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── ADMISSIONS PAGE ──────────────────────────────── -->
+  <section class="page" id="page-admissions">
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openAdmitModal()">+ Admit Patient</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <input type="text" class="search-input" placeholder="Search admissions…" oninput="filterTable('admissions-table', this.value)" />
+      </div>
+      <div class="table-wrap" id="admissions-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── DOCTORS PAGE ──────────────────────────────── -->
+  <section class="page" id="page-doctors">
+    <div class="card">
+      <div class="card-header">
+        <input type="text" class="search-input" placeholder="Search doctors…" oninput="filterTable('doctors-table', this.value)" />
+      </div>
+      <div class="table-wrap" id="doctors-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── BEDS PAGE ──────────────────────────────── -->
+  <section class="page" id="page-beds">
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openAddBedModal()">＋ Add Bed</button>
+    </div>
+    <div class="bed-filter-bar">
+      <button class="btn btn-outline active" onclick="filterBeds('all', this)">All Beds</button>
+      <button class="btn btn-outline" onclick="filterBeds('Available', this)"><span style="color:var(--accent-green)">●</span> Available</button>
+      <button class="btn btn-outline" onclick="filterBeds('Occupied', this)"><span style="color:var(--accent-red)">●</span> Occupied</button>
+      <button class="btn btn-outline" onclick="filterBeds('Maintenance', this)"><span style="color:var(--accent-yellow)">●</span> Maintenance</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Bed Availability Monitor</h2>
+      </div>
+      <div class="table-wrap" id="beds-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── INVENTORY PAGE ──────────────────────────────── -->
+  <section class="page" id="page-inventory">
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openNewItemModal()">＋ Add New Item</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <input type="text" class="search-input" placeholder="Search inventory…" oninput="filterTable('inventory-table', this.value)" />
+        <span class="badge badge-danger" id="low-stock-badge" style="display:none">⚠️ Low Stock</span>
+      </div>
+      <div class="table-wrap" id="inventory-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── PHARMACY PAGE ──────────────────────────────── -->
+  <section class="page" id="page-pharmacy">
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="openPrescribeModal()">＋ Prescribe Medicine</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <input type="text" class="search-input" placeholder="Search prescriptions…" oninput="filterTable('pharmacy-table', this.value)" />
+      </div>
+      <div class="table-wrap" id="pharmacy-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── HOSPITALS PAGE ──────────────────────────────── -->
+  <section class="page" id="page-hospitals">
+    <div id="hospitals-cards" class="hospitals-grid"><div class="loading-spinner"></div></div>
+  </section>
+
+  <!-- ── REPORT: DOCTOR–PATIENT ─────────────────────── -->
+  <section class="page" id="page-report-doctor-patients">
+    <div class="report-header-box">
+      <div>
+        <div class="report-title">🔗 Doctor–Patient Assignment Report</div>
+        <div class="report-desc">All active doctor–patient assignments with ward and hospital context.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Active Doctor Assignments</h2>
+        <input type="text" class="search-input" placeholder="Search…" oninput="filterTable('dp-table', this.value)" />
+      </div>
+      <div class="table-wrap" id="dp-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── REPORT: DAILY STATS ───────────────────────── -->
+  <section class="page" id="page-report-daily">
+    <div class="report-header-box">
+      <div>
+        <div class="report-title">📅 Daily Admission &amp; Discharge Statistics</div>
+        <div class="report-desc">Daily counts of patient admissions and discharges (last 30 days).</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2 class="card-title">Day-by-Day Activity</h2></div>
+      <div class="table-wrap" id="daily-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── REPORT: RESOURCE SHORTAGE ────────────────── -->
+  <section class="page" id="page-report-shortage">
+    <div class="report-header-box">
+      <div>
+        <div class="report-title">⚠️ Resource Shortage Alert Report</div>
+        <div class="report-desc">Resources below threshold level — requires immediate restocking.</div>
+      </div>
+    </div>
+    <div class="card" id="shortage-card">
+      <div class="card-header"><h2 class="card-title">Items Below Threshold</h2></div>
+      <div class="table-wrap" id="shortage-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+  <!-- ── NEURO CHATBOT SCREENING REPORTS ────────────── -->
+  <section class="page" id="page-chatbot-reports">
+    <div class="report-header-box">
+      <div>
+        <div class="report-title">🧠 Neurology Assistant — Patient Screening Reports</div>
+        <div class="report-desc">Structured symptom reports collected by the chatbot before consultation, ranked by urgency.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Screening Reports</h2>
+        <input type="text" class="search-input" placeholder="Search…" oninput="filterTable('chatbot-reports-table', this.value)" />
+      </div>
+      <div class="table-wrap" id="chatbot-reports-table"><div class="loading-spinner"></div></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  MODALS                                               -->
+<!-- ══════════════════════════════════════════════════════ -->
+
+<!-- Modal: Add Patient -->
+<div class="modal-overlay" id="modal-add-patient">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🧑‍⚕️ Register New Patient</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-patient')">✕</button>
+    </div>
+    <form id="form-add-patient" onsubmit="submitAddPatient(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Patient ID</label>
+          <input type="number" id="new-patient-id" required placeholder="e.g. 320" />
+        </div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="new-patient-name" required placeholder="e.g. Riya Sharma" />
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="new-patient-age" required min="0" max="120" placeholder="e.g. 35" />
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="new-patient-gender" required>
+            <option value="">-- Select --</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Emergency Level</label>
+          <select id="new-patient-emergency" required>
+            <option value="">-- Select --</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-patient')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Register Patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Admit Patient -->
+<div class="modal-overlay" id="modal-admit-patient">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>🏥 Admit Patient</h3>
+      <button class="modal-close" onclick="closeModal('modal-admit-patient')">✕</button>
+    </div>
+    <form id="form-admit-patient" onsubmit="submitAdmitPatient(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Admission ID</label>
+          <input type="number" id="admit-id" required placeholder="e.g. 620" />
+        </div>
+        <div class="form-group">
+          <label>Admission Date</label>
+          <input type="date" id="admit-date" required />
+        </div>
+        <div class="form-group full-width">
+          <label>Patient</label>
+          <select id="admit-patient-id" required>
+            <option value="">-- Loading patients --</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Assign Doctor</label>
+          <select id="admit-doctor-id" required>
+            <option value="">-- Loading doctors --</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Assign Bed</label>
+          <select id="admit-bed-id" required>
+            <option value="">-- Loading beds --</option>
+          </select>
+        </div>
+      </div>
+      <div class="trigger-note">
+        ⚡ <strong>Trigger:</strong> On admit, bed → <code>Occupied</code> &amp; doctor → <code>Busy</code> automatically via SQL trigger.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-admit-patient')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Admit Patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Discharge -->
+<div class="modal-overlay" id="modal-discharge">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔴 Discharge Patient</h3>
+      <button class="modal-close" onclick="closeModal('modal-discharge')">✕</button>
+    </div>
+    <div id="discharge-info" class="discharge-info-box"></div>
+    <div class="form-group" style="padding: 1.5rem 2rem 0.5rem;">
+      <label>Discharge Date</label>
+      <input type="date" id="discharge-date" required />
+    </div>
+    <div class="trigger-note">
+      ⚡ <strong>Trigger:</strong> On discharge, bed → <code>Available</code> &amp; doctor → <code>Available</code> automatically.
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-discharge')">Cancel</button>
+      <button class="btn btn-danger" onclick="submitDischarge()">Confirm Discharge</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Bed -->
+<div class="modal-overlay" id="modal-add-bed">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🛏️ Add New Bed</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-bed')">✕</button>
+    </div>
+    <form id="form-add-bed" onsubmit="submitAddBed(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Bed ID</label>
+          <input type="number" id="new-bed-id" required placeholder="e.g. 201" />
+        </div>
+        <div class="form-group">
+          <label>Bed Type</label>
+          <select id="new-bed-type" required>
+            <option value="">-- Select Type --</option>
+            <option>General</option>
+            <option>ICU</option>
+            <option>Private</option>
+            <option>Semi-Private</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Ward</label>
+          <select id="new-bed-ward" required>
+            <option value="">-- Loading wards --</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-bed')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Bed</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Prescribe Medicine -->
+<div class="modal-overlay" id="modal-prescribe">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💊 Prescribe Medicine</h3>
+      <button class="modal-close" onclick="closeModal('modal-prescribe')">✕</button>
+    </div>
+    <form id="form-prescribe" onsubmit="submitPrescribe(event)">
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label>Patient</label>
+          <select id="rx-patient" required>
+            <option value="">-- Select Patient --</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Doctor</label>
+          <select id="rx-doctor" required>
+            <option value="">-- Select Doctor --</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label>Medicine</label>
+          <input type="text" id="rx-medicine" list="rx-medicine-list" required placeholder="Start typing a medicine name…" autocomplete="off" />
+          <datalist id="rx-medicine-list"></datalist>
+        </div>
+        <div class="form-group full-width">
+          <label>Dosage / Instructions</label>
+          <input type="text" id="rx-dosage" placeholder="e.g. 500mg twice daily for 5 days" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-prescribe')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Prescribe</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Update Stock -->
+<div class="modal-overlay" id="modal-update-stock">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="update-stock-title">📦 Update Stock</h3>
+      <button class="modal-close" onclick="closeModal('modal-update-stock')">✕</button>
+    </div>
+    <form id="form-update-stock" onsubmit="submitUpdateStock(event)">
+      <input type="hidden" id="stock-inv-id" />
+      <input type="hidden" id="stock-action" />
+      <div class="form-group" style="padding:1rem; padding-bottom:0">
+        <label>Quantity to <span id="stock-action-label">Update</span></label>
+        <input type="number" id="stock-amount" min="1" required placeholder="Enter amount" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-update-stock')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="stock-submit-btn">Confirm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Add New Item -->
+<div class="modal-overlay" id="modal-new-item">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>➕ Add New Item</h3>
+      <button class="modal-close" onclick="closeModal('modal-new-item')">✕</button>
+    </div>
+    <form id="form-new-item" onsubmit="submitNewItem(event)">
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label>Resource Name</label>
+          <input type="text" id="new-item-name" required placeholder="e.g. Oxygen Cylinder" />
+        </div>
+        <div class="form-group full-width">
+          <label>Hospital</label>
+          <select id="new-item-hospital" required>
+            <option value="">-- Loading hospitals --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Starting Quantity</label>
+          <input type="number" id="new-item-quantity" min="0" required placeholder="e.g. 50" />
+        </div>
+        <div class="form-group">
+          <label>Alert Threshold</label>
+          <input type="number" id="new-item-threshold" min="1" required placeholder="e.g. 10" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-new-item')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  </main>
+</div>
+
+<!-- Modal: Screening Report Detail -->
+<div class="modal-overlay" id="modal-chatbot-report">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3>🧠 Screening Report</h3>
+      <button class="modal-close" onclick="closeModal('modal-chatbot-report')">✕</button>
+    </div>
+    <div id="chatbot-report-body" style="padding:1.5rem 2rem; max-height:60vh; overflow-y:auto"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="closeModal('modal-chatbot-report')">Close</button>
+      <button type="button" class="btn btn-primary" id="chatbot-report-review-btn" onclick="markReportReviewed()">Mark Reviewed</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js?v=31"></script>
+<script src="/static/chatbot.js?v=1"></script>
+</body>
+</html>
